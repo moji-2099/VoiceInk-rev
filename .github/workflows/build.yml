@@ -1,0 +1,41 @@
+name: Build VoiceInk macOS App
+
+on:
+  workflow_dispatch: # 支援在網頁上手動點擊執行
+
+jobs:
+  build:
+    runs-on: macos-15 # 使用 GitHub 預裝最新 Xcode 的 macOS 15 伺服器
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Select Xcode
+        run: sudo xcode-select -s /Applications/Xcode.app
+
+      - name: Build VoiceInk with LOCAL_BUILD
+        run: |
+          # 透過命令列覆寫 LOCAL_BUILD，關閉 Trial 與授權驗證
+          xcodebuild -project VoiceInk.xcodeproj \
+                     -scheme VoiceInk \
+                     -configuration Release \
+                     -derivedDataPath .local-build \
+                     SWIFT_ACTIVE_COMPILATION_CONDITIONS='$(inherited) LOCAL_BUILD' \
+                     CODE_SIGN_IDENTITY="" \
+                     CODE_SIGNING_REQUIRED=NO \
+                     CODE_SIGNING_ALLOWED=NO
+
+      - name: Package App to Zip
+        run: |
+          cd .local-build/Build/Products/Release
+          # 保留軟體符號連結與結構壓縮
+          ditto -c -k --sequesterRsrc --keepParent VoiceInk.app VoiceInk-Pro-Local.zip
+
+      - name: Upload Build Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: VoiceInk-App-Local
+          path: .local-build/Build/Products/Release/VoiceInk-Pro-Local.zip
+          retention-days: 7
