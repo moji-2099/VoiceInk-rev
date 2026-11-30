@@ -5,7 +5,7 @@ on:
 
 jobs:
   build:
-    runs-on: macos-15 # 使用 GitHub 預裝最新 Xcode 的 macOS 15 伺服器
+    runs-on: macos-14 # 使用 GitHub 預裝最新 Xcode 的 macOS 14 伺服器
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v4
